@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { loginValidator, registerValidator } from "../validator/authValidator.js";
+import { loginValidator, registerValidator } from "../validator/auth.validator.js";
 import { getMe, loginController, refresh, registerController } from "../controllers/auth.controller.js";
 import { authenticate } from "../middleware/auth.middleware.js";
 
