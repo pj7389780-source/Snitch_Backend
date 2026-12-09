@@ -1,9 +1,9 @@
 import { Router } from "express";
-import { productValidator } from "../validator/product.validator.js";
+import { listValidator, productValidator, unlistValidator } from "../validator/product.validator.js";
 import { authenticate } from "../middleware/auth.middleware.js";
 import {checkSeller, parseRequires} from "../middleware/product.middleware.js";
 import upload from '../config/mutter.config.js'
-import { getAllProducts, productController } from "../controllers/product.controller.js";
+import { getAllProducts, listController, productController, unlistController } from "../controllers/product.controller.js";
 const router = Router();
 
 router.post(
@@ -16,4 +16,18 @@ router.post(
   productController,
 );
 router.get("/",authenticate, getAllProducts);
+router.post(
+  "/unlist/:id",
+  authenticate,
+  checkSeller,
+  unlistValidator,
+  unlistController,
+);
+router.post(
+  "/list/:id",
+  authenticate,
+  checkSeller,
+  listValidator,
+  listController,
+);
 export default router;

@@ -1,8 +1,7 @@
-import { body, validationResult } from "express-validator";
+import { body, validationResult ,param} from "express-validator";
 
 const validateRequest = (req, res, next) => {
   const errors = validationResult(req);
-
   if (!errors.isEmpty()) {
     return res.status(400).json({
       success: false,
@@ -93,3 +92,28 @@ export const productValidator = [
 
   validateRequest,
 ];
+export const unlistValidator = [
+  param("id")
+    .exists()
+    .withMessage("Product ID is required")
+    .bail()
+    .isString()
+    .withMessage("Product ID must be in String")
+    .bail()
+    .isMongoId()
+    .withMessage("Invalid MongoDB ID"),
+  validateRequest,
+];
+export const listValidator = [
+  param("id")
+    .exists()
+    .withMessage("Product ID is required")
+    .bail()
+    .isString()
+    .withMessage("Product ID must be in String")
+    .bail()
+    .isMongoId()
+    .withMessage("Invalid MongoDB ID"),
+  validateRequest,
+];
+
