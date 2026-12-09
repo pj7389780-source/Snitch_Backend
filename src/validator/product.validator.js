@@ -1,69 +1,95 @@
 import { body, validationResult } from "express-validator";
 
+const validateRequest = (req, res, next) => {
+  const errors = validationResult(req);
+
+  if (!errors.isEmpty()) {
+    return res.status(400).json({
+      success: false,
+      message: "Product validation failed. Please review the provided details.",
+      errors: errors.array().map((error) => ({
+        field: error.path,
+        message: error.msg,
+      })),
+    });
+  }
+
+  next();
+};
+
 export const productValidator = [
   body("title")
     .exists()
-    .withMessage("Title is required")
+    .withMessage("Product title is required.")
     .bail()
     .isString()
-    .withMessage("Title must be in string")
+    .withMessage("Product title must be provided as a string.")
+    .bail()
     .trim()
+    .notEmpty()
+    .withMessage("Product title cannot be empty.")
+    .bail()
     .isLength({ min: 2, max: 50 })
-    .isAlpha("en-US", { ignore: " -" })
-    .withMessage(
-      "Title can only have english small case and capital case character",
-    ),
+    .withMessage("Product title must contain between 2 and 50 characters."),
+
   body("description")
     .exists()
-    .withMessage("Description is required")
+    .withMessage("Product description is required.")
     .bail()
     .isString()
-    .withMessage("Description must be in String")
+    .withMessage("Product description must be provided as a string.")
     .bail()
     .trim()
     .isLength({ min: 20, max: 500 })
-    .withMessage("Description must be in between 20 and 500 characters"),
+    .withMessage(
+      "Product description must contain between 20 and 500 characters.",
+    ),
+
   body("price.amount")
     .exists()
-    .withMessage("Prize amount is required")
+    .withMessage("Product price is required.")
     .bail()
     .isFloat({ min: 0 })
-    .withMessage("price amount must be in float"),
+    .withMessage("Product price must be a valid non-negative number.")
+    .toFloat(),
+
   body("price.currency")
     .exists()
-    .withMessage("price currency is required")
+    .withMessage("Product currency is required.")
     .bail()
     .isString()
-    .withMessage("price currency must be in String")
+    .withMessage("Product currency must be provided as a string.")
     .bail()
     .isIn(["INR", "USD"])
-    .withMessage("currency must be in USD or IND"),
+    .withMessage("Unsupported currency. Accepted currencies are INR and USD."),
+
   body("sizes")
+    .exists()
+    .withMessage("Product sizes are required.")
+    .bail()
     .isArray({ min: 1 })
-    .withMessage("Sizes must be a non-empty array"),
+    .withMessage("At least one product size must be provided."),
+
   body("sizes.*.size")
     .exists()
-    .withMessage("size must be present in every object of array")
+    .withMessage("Size is required for every size entry.")
     .bail()
     .isString()
-    .withMessage("size must be in string")
+    .withMessage("Product size must be provided as a string.")
+    .bail()
     .trim()
     .isIn(["XS", "S", "M", "L", "XL", "XXL"])
-    .withMessage("size must be in XS,S,M,L,XL,XXL"),
+    .withMessage(
+      "Invalid product size. Allowed sizes are XS, S, M, L, XL, and XXL.",
+    ),
+
   body("sizes.*.stock")
     .exists()
-    .withMessage("stock must be present in every entry of the sizes array")
+    .withMessage("Stock quantity is required for every size entry.")
     .bail()
-    .isInt()
-    .withMessage("stock must be a numeric value"),
-  (req, res, next) => {
-    const errors = validationResult(req);
-    if (!errors.isEmpty()) {
-      return res.status(400).json({
-        message: "Invalid request",
-        errors,
-      });
-    }
-    next();
-  },
+    .isInt({ min: 0 })
+    .withMessage("Stock quantity must be a non-negative integer.")
+    .toInt(),
+
+  validateRequest,
 ];

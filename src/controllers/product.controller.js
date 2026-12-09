@@ -9,7 +9,7 @@ export const productController =   async(req, res) => {
        return await uploadImages(file.buffer, file.originalname);
      }),
    );
-   const DBresponse = await productModel.create({
+   const product = await productModel.create({
      title,
      description,
      images:imageUrls,
@@ -19,6 +19,19 @@ export const productController =   async(req, res) => {
    }); 
     
     res.status(201).json({
-      DBresponse,
+      message: "Product created successfully",
+      data: {
+        product,
+      },
     });
   }
+
+export const getAllProducts = async(req,res)=>{
+  const products = await productModel.find();
+  res.status(200).json({
+    message:"All products fetched successfully",
+    data:{
+      products
+    }
+  })
+}

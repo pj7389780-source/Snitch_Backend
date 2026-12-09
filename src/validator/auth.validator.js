@@ -1,65 +1,83 @@
 import { body, validationResult } from "express-validator";
 
+const validateRequest = (req, res, next) => {
+  const errors = validationResult(req);
+
+  if (!errors.isEmpty()) {
+    return res.status(400).json({
+      success: false,
+      message:
+        "Request validation failed. Please review the provided information.",
+      errors: errors.array().map((error) => ({
+        field: error.path,
+        message: error.msg,
+      })),
+    });
+  }
+
+  next();
+};
+
 export const registerValidator = [
   body("email")
     .exists()
-    .withMessage("E-mail is required")
+    .withMessage("Email address is required.")
+    .bail()
+    .isString()
+    .withMessage("Email address must be provided as a string.")
     .bail()
     .isEmail()
-    .withMessage("Invalid E-mail"),
+    .withMessage("Please provide a valid email address.")
+    .normalizeEmail(),
+
   body("name")
     .exists()
-    .withMessage("Name is required")
+    .withMessage("Full name is required.")
     .bail()
     .isString()
-    .withMessage("Name must be in String")
+    .withMessage("Full name must be provided as a string.")
+    .bail()
     .trim()
+    .notEmpty()
+    .withMessage("Full name cannot be empty.")
+    .bail()
     .isLength({ min: 2, max: 50 })
-    .withMessage("Name must in between 2 and 50 characters"),
+    .withMessage("Full name must contain between 2 and 50 characters."),
+
   body("password")
     .exists()
-    .withMessage("password is required")
+    .withMessage("Password is required.")
     .bail()
     .isString()
-    .withMessage("Password must be a String")
-    .trim()
+    .withMessage("Password must be provided as a string.")
+    .bail()
     .isLength({ min: 6 })
-    .withMessage("Password must be of atleast 6 characters"),
-  (req, res, next) => {
-    const errors = validationResult(req);
-    if (!errors.isEmpty()) {
-      res.status(400).json({
-        message: "Invalid Request",
-        errors: errors.array(),
-      });
-    }
-    next();
-  },
+    .withMessage("Password must contain at least 6 characters."),
+
+  validateRequest,
 ];
 
 export const loginValidator = [
   body("email")
     .exists()
-    .withMessage("E-mail is required")
+    .withMessage("Email address is required.")
+    .bail()
+    .isString()
+    .withMessage("Email address must be provided as a string.")
     .bail()
     .isEmail()
-    .withMessage("Invalid E-mail"),
+    .withMessage("Please enter a valid email address.")
+    .normalizeEmail(),
+
   body("password")
     .exists()
-    .withMessage("Password is required").bail()
+    .withMessage("Password is required.")
+    .bail()
     .isString()
-    .withMessage("Password must be a String")
-    .trim()
-    .isLength({ min: 6 })
-    .withMessage("Password must be of atleast 6 characters"),
-    (req,res,next)=>{
-      const errors = validationResult(req)
-      if(!errors.isEmpty()){
-        return res.status(400).json({
-          message:"Invalid request",
-          errors:errors.array()
-        })
-      }
-      next()
-    }
+    .withMessage("Password must be provided as a string.")
+    .bail()
+    .notEmpty()
+    .withMessage("Password cannot be empty."),
+
+  validateRequest,
 ];
