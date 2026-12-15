@@ -8,6 +8,7 @@ export const checkSeller = (req,res,next)=>{
     next()
 }
 export const parseRequires = (req, res, next) => {
+    
     req.body?.sizes && (req.body.sizes = JSON.parse(req.body.sizes));
     req.body?.price && (req.body.price = JSON.parse(req.body.price));
     next();

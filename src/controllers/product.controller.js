@@ -2,7 +2,7 @@ import productModel from "../models/product.model.js";
 import uploadImages from "../services/ImageKit.service.js";
 
 export const productController = async (req, res) => {
-  const { title, description, price, sizes } = req.body;
+  const { title, description, price, sizes,category } = req.body;
   const files = req.files;
   const imageUrls = await Promise.all(
     files.map(async (file) => {
@@ -16,6 +16,7 @@ export const productController = async (req, res) => {
     price,
     sizes,
     seller: req.user.userId,
+    category,
   });
 
   res.status(201).json({

@@ -89,6 +89,52 @@ export const productValidator = [
     .isInt({ min: 0 })
     .withMessage("Stock quantity must be a non-negative integer.")
     .toInt(),
+  body("category")
+    .exists()
+    .withMessage("Product category is required.")
+    .bail()
+    .isString()
+    .withMessage("Category must be in String")
+    .isIn([
+      // Upperwear
+      "T-Shirts",
+      "Shirts",
+      "Polo T-Shirts",
+      "Overshirts",
+      "Sweatshirts",
+      "Hoodies",
+      "Sweaters",
+      "Jackets",
+      "Blazers",
+
+      // Bottomwear
+      "Jeans",
+      "Trousers",
+      "Cargo Pants",
+      "Joggers",
+      "Shorts",
+      "Chinos",
+
+      // Footwear
+      "Sneakers",
+      "Shoes",
+
+      // Innerwear & Nightwear
+      "Boxers",
+      "Pyjamas",
+      "Night Suits",
+
+      // Accessories
+      "Bags",
+      "Belts",
+      "Sunglasses",
+      "Bracelets",
+      "Chains",
+      "Other Accessories",
+
+      // Fragrances
+      "Perfumes",
+    ]),
 
   validateRequest,
 ];

@@ -46,16 +46,60 @@ const productSchema = new mongoose.Schema({
       },
     },
   ],
+  category: {
+    type: String,
+    required: true,
+    enum: [
+      // Upperwear
+      "T-Shirts",
+      "Shirts",
+      "Polo T-Shirts",
+      "Overshirts",
+      "Sweatshirts",
+      "Hoodies",
+      "Sweaters",
+      "Jackets",
+      "Blazers",
+
+      // Bottomwear
+      "Jeans",
+      "Trousers",
+      "Cargo Pants",
+      "Joggers",
+      "Shorts",
+      "Chinos",
+
+      // Footwear
+      "Sneakers",
+      "Shoes",
+
+      // Innerwear & Nightwear
+      "Boxers",
+      "Pyjamas",
+      "Night Suits",
+
+      // Accessories
+      "Bags",
+      "Belts",
+      "Sunglasses",
+      "Bracelets",
+      "Chains",
+      "Other Accessories",
+
+      // Fragrances
+      "Perfumes",
+    ],
+  },
   seller: {
     type: mongoose.Types.ObjectId,
     required: true,
     ref: "users",
   },
-  published:{
-    type:Boolean,
-    default:false,
-    enum:[true,false]
-  }
+  published: {
+    type: Boolean,
+    default: false,
+    enum: [true, false],
+  },
 });
 
 const productModel = mongoose.model("product", productSchema);
