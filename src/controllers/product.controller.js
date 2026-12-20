@@ -2,7 +2,7 @@ import productModel from "../models/product.model.js";
 import uploadImages from "../services/ImageKit.service.js";
 
 export const productController = async (req, res) => {
-  const { title, description, price, sizes,category } = req.body;
+  const { title, description, price, sizes,category,gender } = req.body;
   const files = req.files;
   const imageUrls = await Promise.all(
     files.map(async (file) => {
@@ -12,6 +12,7 @@ export const productController = async (req, res) => {
   const product = await productModel.create({
     title,
     description,
+    gender,
     images: imageUrls,
     price,
     sizes,
@@ -49,3 +50,54 @@ export const listController = async (req, res) => {
       message: "Product listed successfully",
     });
   }
+export const getHomeProducts = async (req, res) => {
+    try {
+      const thirtyDaysAgo = new Date();
+      thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+
+      const products = await productModel.aggregate([
+        {
+          $match: {
+            published: true,
+          },
+        },
+        {
+          $facet: {
+            trending: [{ $sort: { createdAt: -1, _id: -1 } }, { $limit: 8 }],
+
+            men: [
+              { $match: { gender: "Men" } },
+              { $sort: { createdAt: -1, _id: -1 } },
+              { $limit: 4 },
+            ],
+
+            women: [
+              { $match: { gender: "Women" } },
+              { $sort: { createdAt: -1, _id: -1 } },
+              { $limit: 4 },
+            ],
+
+            newArrivals: [
+              {
+                $match: {
+                  updatedAt: { $gte: thirtyDaysAgo },
+                },
+              },
+              { $sort: { createdAt: -1, _id: -1 } },
+              { $limit: 4 },
+            ],
+          },
+        },
+      ]);
+
+      return res.status(200).json({
+        success: true,
+        data: products[0],
+      });
+    } catch (error) {
+      return res.status(500).json({
+        success: false,
+        message: error.message,
+      });
+    }
+  };

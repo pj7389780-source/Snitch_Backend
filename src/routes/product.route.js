@@ -3,7 +3,7 @@ import { listValidator, productValidator, unlistValidator } from "../validator/p
 import { authenticate } from "../middleware/auth.middleware.js";
 import {checkSeller, parseRequires} from "../middleware/product.middleware.js";
 import upload from '../config/mutter.config.js'
-import { getAllProducts, listController, productController, unlistController } from "../controllers/product.controller.js";
+import { getAllProducts, getHomeProducts, listController, productController, unlistController } from "../controllers/product.controller.js";
 const router = Router();
 
 router.post(
@@ -30,4 +30,5 @@ router.post(
   listValidator,
   listController,
 );
+router.get("/home", getHomeProducts);
 export default router;
