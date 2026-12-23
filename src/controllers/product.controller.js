@@ -2,7 +2,7 @@ import productModel from "../models/product.model.js";
 import uploadImages from "../services/ImageKit.service.js";
 
 export const productController = async (req, res) => {
-  const { title, description, price, sizes,category,gender } = req.body;
+  const { title, description, price, sizes, category, gender } = req.body;
   const files = req.files;
   const imageUrls = await Promise.all(
     files.map(async (file) => {
@@ -36,68 +36,110 @@ export const getAllProducts = async (req, res) => {
     },
   });
 };
-export const unlistController = async(req,res)=>{
-  const {id} = req.params
-  await productModel.findByIdAndUpdate({ _id:id }, { published :false});
+export const getAllProductsSeller = async (req, res) => {
+  const products = await productModel.find();
   res.status(200).json({
-    message:"Product unlisted successfully"
-  })
-}
+    message: "All products fetched successfully",
+    data: {
+      products,
+    },
+  });
+};
+export const unlistController = async (req, res) => {
+  const { id } = req.params;
+  await productModel.findByIdAndUpdate({ _id: id }, { published: false });
+  res.status(200).json({
+    message: "Product unlisted successfully",
+  });
+};
 export const listController = async (req, res) => {
-    const { id } = req.params;
-    await productModel.findByIdAndUpdate({ _id:id }, { published: true });
-    res.status(200).json({
-      message: "Product listed successfully",
+  const { id } = req.params;
+  await productModel.findByIdAndUpdate({ _id: id }, { published: true });
+  res.status(200).json({
+    message: "Product listed successfully",
+  });
+};
+export const getHomeProducts = async (req, res) => {
+  try {
+    const thirtyDaysAgo = new Date();
+    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+
+    const products = await productModel.aggregate([
+      {
+        $match: {
+          published: true,
+        },
+      },
+      {
+        $facet: {
+          trending: [{ $sort: { createdAt: -1, _id: -1 } }, { $limit: 8 }],
+
+          men: [
+            { $match: { gender: "Men" } },
+            { $sort: { createdAt: -1, _id: -1 } },
+            { $limit: 4 },
+          ],
+
+          women: [
+            { $match: { gender: "Women" } },
+            { $sort: { createdAt: -1, _id: -1 } },
+            { $limit: 4 },
+          ],
+
+          newArrivals: [
+            {
+              $match: {
+                updatedAt: { $gte: thirtyDaysAgo },
+              },
+            },
+            { $sort: { createdAt: -1, _id: -1 } },
+            { $limit: 4 },
+          ],
+        },
+      },
+    ]);
+
+    return res.status(200).json({
+      success: true,
+      data: products[0],
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: error.message,
     });
   }
-export const getHomeProducts = async (req, res) => {
-    try {
-      const thirtyDaysAgo = new Date();
-      thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+};
 
-      const products = await productModel.aggregate([
-        {
-          $match: {
-            published: true,
-          },
-        },
-        {
-          $facet: {
-            trending: [{ $sort: { createdAt: -1, _id: -1 } }, { $limit: 8 }],
+export const getCategoryBasedProducts = async (req, res) => {
+  const { category } = req.params;
+  const categoryBasedProducts = await productModel.aggregate();
+};
 
-            men: [
-              { $match: { gender: "Men" } },
-              { $sort: { createdAt: -1, _id: -1 } },
-              { $limit: 4 },
-            ],
+export const getProductbyId = async (req, res) => {
+  try {
+    const { id } = req.params;
 
-            women: [
-              { $match: { gender: "Women" } },
-              { $sort: { createdAt: -1, _id: -1 } },
-              { $limit: 4 },
-            ],
+    const product = await productModel.findById(id);
 
-            newArrivals: [
-              {
-                $match: {
-                  updatedAt: { $gte: thirtyDaysAgo },
-                },
-              },
-              { $sort: { createdAt: -1, _id: -1 } },
-              { $limit: 4 },
-            ],
-          },
-        },
-      ]);
-
-      return res.status(200).json({
-        success: true,
-        data: products[0],
-      });
-    } catch (error) {
-      return res.status(500).json({
+    if (!product) {
+      return res.status(404).json({
         success: false,
-        message: error.message,
+        message: "Product not found",
       });
     }
-  };
+
+    return res.status(200).json({
+      success: true,
+      message: "Product fetched successfully",
+      data: {
+        product,
+      },
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};

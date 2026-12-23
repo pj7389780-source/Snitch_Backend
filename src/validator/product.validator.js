@@ -163,3 +163,16 @@ export const listValidator = [
   validateRequest,
 ];
 
+export const productbyIdValidator =[
+  param("id")
+    .exists()
+    .withMessage("Product ID is required")
+    .bail()
+    .isString()
+    .withMessage("Product ID must be in String")
+    .bail()
+    .isMongoId()
+    .withMessage("Invalid MongoDB ID"),
+  validateRequest,
+]
+
